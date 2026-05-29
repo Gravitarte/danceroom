@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<meta name="theme-color" content="#12111a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>DANCEROOM — Agendamento</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getDatabase,ref,set,remove,onValue}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const cfg={
+  apiKey:"AIzaSyDMxeSOUIzSbl8r1niy83_Da66_x0Wt8rQ",
+  authDomain:"gravitarte-57011.firebaseapp.com",
+  databaseURL:"https://gravitarte-57011-default-rtdb.firebaseio.com",
+  projectId:"gravitarte-57011",
+  storageBucket:"gravitarte-57011.firebasestorage.app",
+  messagingSenderId:"657622099981",
+  appId:"1:657622099981:web:5724a4d5b56288f5a44d44"
+};
+try{
+  const app=initializeApp(cfg);
+  const db=getDatabase(app);
+  window._fb={db,ref,set,remove,onValue};
+  window.dispatchEvent(new Event('firebase-ready'));
+}catch(e){console.warn('Firebase erro:',e);}
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f6f5f1;--sur:#fff;--sur2:#eeece7;--bd:rgba(0,0,0,.09);--bd2:rgba(0,0,0,.16);--tx:#12111a;--tx2:#6b6a6a;--tx3:#a8a7a1;--ac:#12111a;--r:14px;--rs:9px;--sh:0 1px 4px rgba(0,0,0,.07)}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);font-size:15px}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg)}
+.hdr{background:var(--ac);color:#fff;padding:3rem 1.25rem 1rem;position:sticky;top:0;z-index:20}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.logo{font-size:22px;font-weight:600;letter-spacing:1.5px}
+.logo-sub{font-size:11px;opacity:.4;letter-spacing:.5px;margin-left:6px}
+.cfg-btn{background:rgba(255,255,255,.11);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500}
+.badge.ok{background:rgba(29,158,117,.2);color:#0f6e56}
+.badge.err{background:rgba(211,68,48,.15);color:#993c1d}
+.badge.wait{background:rgba(255,255,255,.1);color:rgba(255,255,255,.6)}
+.bdot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.dnav{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.08);border-radius:var(--rs);padding:5px 8px}
+.dnav button{background:none;border:none;color:rgba(255,255,255,.8);font-size:22px;cursor:pointer;padding:3px 8px;border-radius:6px;line-height:1}
+.dnav button:hover{background:rgba(255,255,255,.1)}
+.dlbl{font-size:13px;font-weight:500;color:#fff;text-align:center;flex:1;text-transform:capitalize}
+.navtabs{display:flex;background:var(--sur);border-bottom:1px solid var(--bd);padding:0 .75rem;position:sticky;top:122px;z-index:19;overflow-x:auto}
+.navtabs::-webkit-scrollbar{display:none}
+.navtab{padding:11px 12px;font-size:13px;font-weight:500;cursor:pointer;color:var(--tx2);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all .15s}
+.navtab.on{color:var(--tx);border-bottom-color:var(--ac)}
+.content{padding:1rem;padding-bottom:5rem}
+.rtabs{display:flex;gap:6px;margin-bottom:1rem;overflow-x:auto;padding-bottom:2px}
+.rtabs::-webkit-scrollbar{display:none}
+.rtab{padding:7px 15px;border-radius:20px;border:1px solid var(--bd2);background:var(--sur);font-size:13px;font-weight:500;cursor:pointer;color:var(--tx2);white-space:nowrap;transition:all .15s}
+.rtab.on{color:#fff;border-color:transparent}
+.srow{display:flex;align-items:stretch;gap:8px;margin-bottom:4px;min-height:42px}
+.tlbl{font-size:10px;color:var(--tx3);width:36px;flex-shrink:0;padding-top:8px;text-align:right;font-weight:500}
+.slot{flex:1;border-radius:var(--rs);border:1px solid var(--bd);background:var(--sur);display:flex;align-items:center;padding:8px 12px;cursor:pointer;transition:all .15s;font-size:12px;color:var(--tx2);box-shadow:var(--sh)}
+.slot:hover{border-color:var(--bd2)}
+.sn{font-weight:600;font-size:12px}
+.stag{font-size:10px;margin-left:6px;padding:2px 6px;border-radius:20px}
+.sdur{font-size:10px;margin-left:auto;padding:2px 7px;border-radius:20px;font-weight:500;white-space:nowrap}
+.flbl{font-size:12px;color:var(--tx3)}
+.plus{margin-left:auto;font-size:18px;color:var(--tx3);line-height:1}
+.ov-sec{margin-bottom:1.5rem}
+.ov-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ov-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ov-nm{font-size:14px;font-weight:600}
+.ov-slots{display:flex;gap:4px;flex-wrap:wrap}
+.ov-slot{font-size:11px;font-weight:500;padding:5px 9px;border-radius:var(--rs);border:1px solid var(--bd);background:var(--sur);cursor:pointer;color:var(--tx2);transition:all .15s}
+.ov-slot.bkd{color:#fff;border-color:transparent}
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.cal-hdr h2{font-size:16px;font-weight:600;text-transform:capitalize}
+.cal-nbtn{background:var(--sur);border:1px solid var(--bd);border-radius:var(--rs);padding:6px 12px;cursor:pointer;font-size:15px;color:var(--tx2)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:1rem}
+.cal-wd{text-align:center;font-size:10px;font-weight:600;color:var(--tx3);padding:6px 0;text-transform:uppercase;letter-spacing:.5px}
+.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--rs);cursor:pointer;font-size:13px;font-weight:500;color:var(--tx2);position:relative;transition:all .15s;border:1px solid transparent}
+.cal-day:hover{background:var(--sur);border-color:var(--bd)}
+.cal-day.today{background:var(--ac);color:#fff}
+.cal-day.sel{background:var(--sur);border-color:var(--ac);color:var(--tx)}
+.cal-day.om{opacity:.35}
+.cal-day.hb::after{content:'';position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--ac)}
+.cal-day.today.hb::after{background:#fff}
+.cal-det{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:1rem;box-shadow:var(--sh)}
+.cal-det h3{font-size:14px;font-weight:600;margin-bottom:.75rem;text-transform:capitalize}
+.cal-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.cal-item:last-child{border-bottom:none}
+.cal-idot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.cal-itime{font-size:12px;font-weight:600}
+.cal-iroom{font-size:11px;color:var(--tx2)}
+.cal-iname{font-size:12px;color:var(--tx2);margin-left:auto}
+.cal-empty{font-size:13px;color:var(--tx3);text-align:center;padding:1.5rem 0}
+.panel-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:200}
+.panel-ov.open{display:block}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(360px,100vw);background:var(--bg);z-index:201;overflow-y:auto;padding:2.5rem 1.25rem 4rem;transform:translateX(100%);transition:transform .25s ease;box-shadow:-4px 0 24px rgba(0,0,0,.12)}
+.panel.open{transform:translateX(0)}
+.panel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.panel-hdr h2{font-size:18px;font-weight:600}
+.cls-btn{background:var(--sur2);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.sala-card{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:1.25rem;margin-bottom:.75rem;box-shadow:var(--sh)}
+.sala-card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.sala-card-hdr .d{width:16px;height:16px;border-radius:50%;flex-shrink:0}
+.flabel{font-size:12px;font-weight:500;color:var(--tx2);display:block;margin-bottom:5px}
+.finput{width:100%;padding:10px 12px;border:1px solid var(--bd2);border-radius:var(--rs);font-size:14px;font-family:inherit;color:var(--tx);background:var(--bg);margin-bottom:1rem;outline:none;transition:border-color .15s}
+.finput:focus{border-color:var(--ac)}
+.cor-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.cpick{width:26px;height:26px;border-radius:50%;cursor:pointer;border:3px solid transparent;outline:2px solid transparent;transition:all .15s}
+.cpick.on{outline:2px solid var(--ac);outline-offset:2px}
+.card-acts{display:flex;gap:8px}
+.btn{flex:1;padding:10px;font-size:13px;font-weight:500;font-family:inherit;border-radius:var(--rs);cursor:pointer;border:1px solid var(--bd2);background:var(--sur);color:var(--tx);transition:all .15s}
+.btn:hover{background:var(--sur2)}
+.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn.pri:hover{opacity:.88}
+.btn.dan{color:#a32d2d;border-color:#f0b0b0}
+.btn.dan:hover{background:#fff0f0}
+.add-sala-btn{width:100%;padding:12px;font-size:14px;font-weight:500;font-family:inherit;border-radius:var(--r);cursor:pointer;border:1.5px dashed var(--bd2);background:transparent;color:var(--tx2);transition:all .15s;margin-top:4px}
+.add-sala-btn:hover{background:var(--sur)}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:100;padding:1rem}
+.modal-ov.open{display:flex}
+.modal{background:var(--sur);border-radius:var(--r) var(--r) var(--rs) var(--rs);padding:1.5rem;width:100%;max-width:400px;border:1px solid var(--bd);animation:su .2s ease}
+@keyframes su{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal h2{font-size:16px;font-weight:600;margin-bottom:4px}
+.msub{font-size:13px;color:var(--tx2);margin-bottom:1.25rem}
+.dur-row{display:flex;gap:8px;margin-bottom:1rem}
+.dbtn{flex:1;padding:10px;font-size:13px;font-weight:500;font-family:inherit;border-radius:var(--rs);cursor:pointer;border:1px solid var(--bd2);background:var(--sur);color:var(--tx2);transition:all .15s}
+.dbtn.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.dbtn:disabled{opacity:.3;cursor:not-allowed}
+.macts{display:flex;gap:8px;margin-top:.25rem}
+.macts .btn{padding:12px;font-size:14px}
+.errmsg{font-size:12px;color:#a32d2d;margin-bottom:10px;display:none}
+.errmsg.show{display:block}
+#loading{position:fixed;inset:0;background:var(--ac);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:1rem}
+.ll{font-size:28px;font-weight:600;letter-spacing:2px;color:#fff}
+.ls{font-size:12px;color:rgba(255,255,255,.4);letter-spacing:1px}
+.spin{width:28px;height:28px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ac);color:#fff;padding:11px 20px;border-radius:20px;font-size:13px;font-weight:500;z-index:300;white-space:nowrap;transition:transform .3s ease;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="loading"><div class="ll">DANCEROOM</div><div class="spin"></div><div class="ls">carregando...</div></div>
+<div class="app" id="app" style="display:none">
+  <div class="hdr">
+    <div class="hdr-top">
+      <div><span class="logo">DANCEROOM</span><span class="logo-sub">STUDIO</span></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge wait" id="badge"><span class="bdot"></span> conectando</span>
+        <button class="cfg-btn" onclick="abrirConfig()">⚙️</button>
+      </div>
+    </div>
+    <div class="dnav">
+      <button onclick="irDia(-1)">‹</button>
+      <span class="dlbl" id="dlbl"></span>
+      <button onclick="irDia(1)">›</button>
+    </div>
+  </div>
+  <div class="navtabs">
+    <div class="navtab on" onclick="irVista('single',this)">Por sala</div>
+    <div class="navtab" onclick="irVista('overview',this)">Visão geral</div>
+    <div class="navtab" onclick="irVista('calendar',this)">📅 Calendário</div>
+  </div>
+  <div class="content">
+    <div id="v-single"><div class="rtabs" id="rtabs"></div><div id="sched"></div></div>
+    <div id="v-overview" style="display:none"><div id="ov"></div></div>
+    <div id="v-calendar" style="display:none"><div id="cal"></div></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="m-book">
+  <div class="modal">
+    <h2 id="btit"></h2><p class="msub" id="bsub"></p>
+    <label class="flabel">Nome do professor</label>
+    <input class="finput" type="text" id="pname" placeholder="Ex: Ana Silva" maxlength="40"/>
+    <label class="flabel">Duração</label>
+    <div class="dur-row">
+      <button class="dbtn" data-d="30" onclick="pickDur(this)">30 min</button>
+      <button class="dbtn" data-d="60" onclick="pickDur(this)">1 hora</button>
+      <button class="dbtn" data-d="90" onclick="pickDur(this)">1h30</button>
+    </div>
+    <p class="errmsg" id="derr"></p>
+    <div class="macts">
+      <button class="btn" onclick="fecharBook()">Cancelar</button>
+      <button class="btn pri" onclick="fazerBook()">Reservar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="m-cancel">
+  <div class="modal">
+    <h2 id="ctit"></h2><p class="msub" id="csub"></p>
+    <label class="flabel">Senha de administrador</label>
+    <input class="finput" type="password" id="apwd" placeholder="Senha"/>
+    <p class="errmsg" id="perr">Senha incorreta.</p>
+    <div class="macts">
+      <button class="btn" onclick="fecharCancel()">Fechar</button>
+      <button class="btn dan" onclick="fazerCancel()">Cancelar reserva</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel-ov" id="panel-ov" onclick="fecharConfig()"></div>
+<div class="panel" id="panel">
+  <div class="panel-hdr"><h2>Configurações</h2><button class="cls-btn" onclick="fecharConfig()">✕</button></div>
+  <div id="panel-content"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SENHA="24";
+const H0=7*60,H1=22*60+30;
+const CORES=[
+  {h:'#7F77DD',l:'#EEEDFE',t:'#3C3489',n:'Roxo'},
+  {h:'#1D9E75',l:'#E1F5EE',t:'#085041',n:'Verde'},
+  {h:'#EF9F27',l:'#FAEEDA',t:'#633806',n:'Âmbar'},
+  {h:'#D85A30',l:'#FAECE7',t:'#4A1B0C',n:'Coral'},
+  {h:'#D4537E',l:'#FBEAF0',t:'#4B1528',n:'Rosa'},
+  {h:'#378ADD',l:'#E6F1FB',t:'#042C53',n:'Azul'},
+  {h:'#639922',l:'#EAF3DE',t:'#173404',n:'Verde-limão'},
+  {h:'#888780',l:'#F1EFE8',t:'#2C2C2A',n:'Cinza'},
+];
+const FIXAS=[
+  {dias:[1,3],sala:'lunar',   prof:'Diego Alcântara',ini:'21:00',fim:'22:00'},
+  {dias:[1,3],sala:'lunar',   prof:'Mari Mosson',    ini:'19:00',fim:'20:00'},
+  {dias:[1,3],sala:'venus',   prof:'Jé Zeni',        ini:'18:00',fim:'19:00'},
+  {dias:[1,3],sala:'venus',   prof:'Karine',         ini:'19:00',fim:'20:00'},
+  {dias:[1,3],sala:'venus',   prof:'Iago',           ini:'20:00',fim:'21:00'},
+  {dias:[1,3],sala:'venus',   prof:'Isys Caldas',    ini:'21:00',fim:'22:30'},
+  {dias:[1,3],sala:'galaxia', prof:'Mari Mosson',    ini:'08:00',fim:'09:00'},
+  {dias:[1,3],sala:'galaxia', prof:'Mari Mosson',    ini:'09:00',fim:'10:00'},
+  {dias:[1,3],sala:'galaxia', prof:'Mari Mosson',    ini:'12:30',fim:'13:30'},
+  {dias:[1,3],sala:'galaxia', prof:'Babi Stemp',     ini:'17:00',fim:'18:00'},
+  {dias:[1,3],sala:'galaxia', prof:'Babi Stemp',     ini:'18:00',fim:'19:00'},
+  {dias:[1,3],sala:'galaxia', prof:'Mari Souza',     ini:'19:00',fim:'20:00'},
+  {dias:[1,3],sala:'galaxia', prof:'Mari Souza',     ini:'20:00',fim:'21:00'},
+  {dias:[1,3],sala:'galaxia', prof:'Mari Souza',     ini:'21:00',fim:'22:00'},
+  {dias:[2,4],sala:'galaxia', prof:'Mari Souza',     ini:'07:30',fim:'08:30'},
+  {dias:[2,4],sala:'galaxia', prof:'Mari Souza',     ini:'08:30',fim:'09:30'},
+  {dias:[2,4],sala:'galaxia', prof:'Mari Mosson',    ini:'16:30',fim:'17:30'},
+  {dias:[2,4],sala:'galaxia', prof:'Mari Mosson',    ini:'17:30',fim:'18:30'},
+  {dias:[2,4],sala:'galaxia', prof:'Mari Mosson',    ini:'19:30',fim:'20:30'},
+  {dias:[2,4],sala:'galaxia', prof:'Mari Mosson',    ini:'20:30',fim:'21:30'},
+  {dias:[2],  sala:'galaxia', prof:'Mari Souza',     ini:'18:30',fim:'19:30'},
+  {dias:[4],  sala:'galaxia', prof:'Mari Mosson',    ini:'18:30',fim:'19:30'},
+  {dias:[2],  sala:'lunar',   prof:'Mari Souza',     ini:'20:30',fim:'21:30'},
+  {dias:[4],  sala:'venus',   prof:'Isys Caldas',    ini:'07:30',fim:'08:30'},
+  {dias:[2,4],sala:'venus',   prof:'Jé Zeni',        ini:'18:30',fim:'19:30'},
+  {dias:[2,4],sala:'venus',   prof:'Jé Zeni',        ini:'19:30',fim:'20:30'},
+  {dias:[2,4],sala:'venus',   prof:'Babi Stemp',     ini:'20:30',fim:'21:30'},
+  {dias:[5],  sala:'venus',   prof:'Chrystyam',      ini:'20:00',fim:'21:00'},
+  {dias:[5],  sala:'galaxia', prof:'Mari Souza',     ini:'18:00',fim:'19:00'},
+  {dias:[5],  sala:'galaxia', prof:'Mari Souza',     ini:'19:00',fim:'20:00'},
+  {dias:[5],  sala:'galaxia', prof:'Jé Zeni',        ini:'20:30',fim:'21:30'},
+  {dias:[6],  sala:'galaxia', prof:'Babi Stemp',     ini:'09:30',fim:'10:30'},
+  {dias:[6],  sala:'galaxia', prof:'Babi Stemp',     ini:'10:30',fim:'11:30'},
+  {dias:[6],  sala:'galaxia', prof:'Jé Zeni',        ini:'12:30',fim:'13:30'},
+  {dias:[6],  sala:'galaxia', prof:'Jé Zeni',        ini:'13:30',fim:'14:30'},
+  {dias:[6],  sala:'galaxia', prof:'Jé Zeni',        ini:'14:30',fim:'15:30'},
+];
+
+let salas=JSON.parse(localStorage.getItem('dr_salas')||'null')||[
+  {id:'venus',  nome:'Vênus',  cor:CORES[0]},
+  {id:'lunar',  nome:'Lunar',  cor:CORES[1]},
+  {id:'galaxia',nome:'Galáxia',cor:CORES[2]},
+];
+let reservas={},salaAtual=salas[0]?.id||'',diasOff=0,vista='single';
+let calMes=new Date(),calDiaSel=null,ps=null,cs=null;
+let fbReady=false,FB={};
+
+// Firebase
+window.addEventListener('firebase-ready',()=>{
+  FB=window._fb; fbReady=true;
+  FB.onValue(FB.ref(FB.db,'reservas'),snap=>{
+    reservas=snap.val()||{};
+    setBadge('ok'); mostrarApp(); atualizar();
+  },()=>{setBadge('err'); mostrarApp();});
+  FB.onValue(FB.ref(FB.db,'salas'),snap=>{
+    if(snap.val()){salas=snap.val();localStorage.setItem('dr_salas',JSON.stringify(salas));atualizar();}
+  });
+});
+// Mostra imediatamente (aulas fixas não precisam do Firebase)
+document.addEventListener('DOMContentLoaded',()=>{mostrarApp();atualizar();});
+function mostrarApp(){
+  document.getElementById('loading').style.display='none';
+  document.getElementById('app').style.display='block';
+}
+function setBadge(s){
+  const b=document.getElementById('badge');
+  b.className='badge '+s;
+  b.innerHTML=`<span class="bdot"></span>${s==='ok'?'ao vivo':s==='err'?'sem conexão':'conectando'}`;
+}
+
+// Utilitários
+function m2t(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function t2m(t){const[h,m]=t.split(':').map(Number);return h*60+(m||0);}
+function dl(m){return m===30?'30min':m===60?'1h':m===90?'1h30':m+'min';}
+function hoje(off){const d=new Date();d.setDate(d.getDate()+(off||0));return d;}
+function dataStr(off){return hoje(off).toISOString().slice(0,10);}
+function dataStrDe(d){return d.toISOString().slice(0,10);}
+function fmtDia(off){
+  const d=hoje(off);
+  const s=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+  return off===0?'Hoje · '+s:off===1?'Amanhã · '+s:s;
+}
+function fmtDS(ds){return new Date(ds+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'});}
+function getSala(id){return salas.find(s=>s.id===id);}
+
+// Blocos
+function getBlocos(salaId,data){
+  const dow=new Date(data+'T12:00:00').getDay();
+  const fixas=[];
+  for(const f of FIXAS){
+    if(f.sala!==salaId||!f.dias.includes(dow))continue;
+    const s=t2m(f.ini),e=t2m(f.fim);
+    if(isNaN(s)||isNaN(e)||e<=s)continue;
+    fixas.push({start:s,end:e,nome:f.prof,fixa:true,hora:f.ini});
+  }
+  const manuais=[];
+  for(const[k,v] of Object.entries(reservas)){
+    if(!v||typeof v!=='string')continue;
+    const pts=k.split('__');
+    // chave: salaId__data__HH-MM
+    if(pts.length<3)continue;
+    if(pts[0]!==salaId||pts[1]!==data)continue;
+    const hora=pts[2].replace('-',':');
+    const s=t2m(hora);
+    if(isNaN(s))continue;
+    let dur=v.includes('|1h30|')?90:v.includes('|30m|')?30:60;
+    for(const f of fixas){if(f.start>s&&f.start<s+dur)dur=f.start-s;}
+    if(dur<=0)continue;
+    const nome=v.replace(/\s*\|[^|]+\|/g,'').trim();
+    manuais.push({start:s,end:s+dur,nome,fixa:false,hora});
+  }
+  return[...fixas,...manuais].sort((a,b)=>a.start-b.start);
+}
+function livreDesde(salaId,data,sm){
+  const bl=getBlocos(salaId,data);
+  const nx=bl.filter(b=>b.start>sm).sort((a,b)=>a.start-b.start)[0];
+  return(nx?nx.start:H1)-sm;
+}
+function temConflito(salaId,data,s,e){
+  return getBlocos(salaId,data).some(b=>s<b.end&&e>b.start);
+}
+
+// Firebase write
+function fbKey(salaId,data,hora){return salaId+'__'+data+'__'+hora.replace(':','-');}
+function fbEscrever(salaId,data,hora,val){
+  const k=fbKey(salaId,data,hora);
+  // também guarda localmente com formato de leitura
+  reservas[salaId+'__'+data+'__'+hora.replace(':','-')]=val;
+  if(fbReady)FB.set(FB.ref(FB.db,'reservas/'+k),val);
+  atualizar();
+}
+function fbDeletar(salaId,data,hora){
+  const k=fbKey(salaId,data,hora);
+  delete reservas[k];
+  if(fbReady)FB.remove(FB.ref(FB.db,'reservas/'+k));
+  atualizar();
+}
+function salvarSalas(){
+  localStorage.setItem('dr_salas',JSON.stringify(salas));
+  if(fbReady)FB.set(FB.ref(FB.db,'salas'),salas);
+}
+
+// Navegação
+function irDia(d){diasOff+=d;atualizar();}
+function irVista(v,el){
+  vista=v;
+  document.querySelectorAll('.navtab').forEach(t=>t.classList.remove('on'));el.classList.add('on');
+  ['single','overview','calendar'].forEach(id=>{
+    document.getElementById('v-'+id).style.display=id===v?'block':'none';
+  });
+  atualizar();
+}
+function atualizar(){
+  document.getElementById('dlbl').textContent=fmtDia(diasOff);
+  if(vista==='single')renderSingle();
+  else if(vista==='overview')renderOv();
+  else renderCal();
+}
+
+// Elementos de render
+function mkBlocoEl(b,sala){
+  const dur=b.end-b.start,isF=b.fixa;
+  const bg=isF?sala.cor.l:'#f0eeea';
+  const br=isF?sala.cor.h+'88':'#b0aea8';
+  const co=isF?sala.cor.t:'#2c2b28';
+  const el=document.createElement('div');
+  el.className='slot';el.style.cursor=isF?'default':'pointer';
+  el.style.background=bg;el.style.borderColor=br;el.style.color=co;
+  el.innerHTML=`<span class="sn">${b.nome}</span>`+
+    `<span class="stag" style="background:${isF?sala.cor.h+'22':'#e0ddd8'};color:${isF?sala.cor.t:'#5a5956'}">${isF?'Aula fixa':'Avulsa'}</span>`+
+    `<span class="sdur" style="background:${isF?sala.cor.h+'22':'#e0ddd8'};color:${isF?sala.cor.t:'#5a5956'}">${dl(dur)}</span>`;
+  if(!isF)el.onclick=()=>abrirCancelar(sala.id,b.hora,b.nome);
+  return el;
+}
+function mkLivreEl(hora,disp,salaId,data){
+  const el=document.createElement('div');el.className='slot';
+  if(disp<=30)el.style.cssText='border-style:dashed;opacity:.85;';
+  el.innerHTML=`<span class="flbl">${disp<=30?'30 min disponíveis':'Disponível'}</span><span class="plus">+</span>`;
+  el.onclick=()=>abrirReserva(salaId,data,hora);
+  return el;
+}
+function addLinha(ct,lbl,el,visto){
+  if(visto.has(lbl))return;visto.add(lbl);
+  const row=document.createElement('div');row.className='srow';
+  const tl=document.createElement('div');tl.className='tlbl';tl.textContent=lbl;
+  row.appendChild(tl);row.appendChild(el);ct.appendChild(row);
+}
+
+// Grade — lógica central
+function renderGrade(ct,salaId,data,visto){
+  const sala=getSala(salaId);
+  const bl=getBlocos(salaId,data);
+  for(let h=H0;h<H1;h+=60){
+    const hL=m2t(h),hfM=h+30,hfL=m2t(hfM);
+    const bH=bl.find(b=>b.start===h);
+    const bHf=bl.find(b=>b.start===hfM);
+    const bAnt=bl.find(b=>b.start<h&&b.end>h);
+    if(bAnt){
+      if(bHf){
+        addLinha(ct,hfL,mkBlocoEl(bHf,sala),visto);
+        if(bHf.end-bHf.start===90){const fs=hfM+90;if(fs<H1&&!bl.find(b=>b.start===fs))addLinha(ct,m2t(fs),mkLivreEl(m2t(fs),30,salaId,data),visto);}
+      }else if(bAnt.end===hfM){
+        addLinha(ct,hL,mkLivreEl(hL,30,salaId,data),visto);
+        addLinha(ct,hfL,mkLivreEl(hfL,livreDesde(salaId,data,hfM),salaId,data),visto);
+      }
+    }else if(bH){
+      addLinha(ct,hL,mkBlocoEl(bH,sala),visto);
+      const dur=bH.end-bH.start;
+      if(dur===30){
+        if(bHf)addLinha(ct,hfL,mkBlocoEl(bHf,sala),visto);
+        else addLinha(ct,hfL,mkLivreEl(hfL,livreDesde(salaId,data,hfM),salaId,data),visto);
+      }else if(dur===90){const fs=h+90;if(fs<H1&&!bl.find(b=>b.start===fs))addLinha(ct,m2t(fs),mkLivreEl(m2t(fs),30,salaId,data),visto);}
+    }else if(bHf){
+      addLinha(ct,hL,mkLivreEl(hL,30,salaId,data),visto);
+      addLinha(ct,hfL,mkBlocoEl(bHf,sala),visto);
+      if(bHf.end-bHf.start===90){const fs=hfM+90;if(fs<H1&&!bl.find(b=>b.start===fs))addLinha(ct,m2t(fs),mkLivreEl(m2t(fs),30,salaId,data),visto);}
+    }else{
+      addLinha(ct,hL,mkLivreEl(hL,60,salaId,data),visto);
+    }
+  }
+}
+
+// Por sala
+function renderTabs(){
+  const ct=document.getElementById('rtabs');ct.innerHTML='';
+  salas.forEach(s=>{
+    const t=document.createElement('div');t.className='rtab'+(s.id===salaAtual?' on':'');
+    t.textContent=s.nome;if(s.id===salaAtual)t.style.background=s.cor.h;
+    t.onclick=()=>{salaAtual=s.id;renderSingle();};ct.appendChild(t);
+  });
+}
+function renderSingle(){renderTabs();const ct=document.getElementById('sched');ct.innerHTML='';renderGrade(ct,salaAtual,dataStr(diasOff),new Set());}
+
+// Visão geral
+function renderOv(){
+  const ct=document.getElementById('ov');ct.innerHTML='';
+  const data=dataStr(diasOff);
+  salas.forEach(sala=>{
+    const sec=document.createElement('div');sec.className='ov-sec';
+    const hdr=document.createElement('div');hdr.className='ov-hdr';
+    hdr.innerHTML=`<div class="ov-dot" style="background:${sala.cor.h}"></div><div class="ov-nm">${sala.nome}</div>`;
+    sec.appendChild(hdr);
+    const sd=document.createElement('div');sd.className='ov-slots';
+    const bl=getBlocos(sala.id,data);const visto=new Set();
+    function addOv(lbl,bloco){
+      if(visto.has(lbl))return;visto.add(lbl);
+      const s=document.createElement('div');s.className='ov-slot'+(bloco?' bkd':'');s.textContent=lbl;
+      if(bloco){s.style.background=bloco.fixa?sala.cor.h:'#7a7874';s.title=bloco.nome;if(!bloco.fixa)s.onclick=()=>abrirCancelar(sala.id,bloco.hora,bloco.nome);}
+      else{s.onclick=()=>{salaAtual=sala.id;abrirReserva(sala.id,data,lbl);};}
+      sd.appendChild(s);
+    }
+    for(let h=H0;h<H1;h+=60){
+      const hL=m2t(h),hfM=h+30,hfL=m2t(hfM);
+      const bH=bl.find(b=>b.start===h),bHf=bl.find(b=>b.start===hfM);
+      const bAnt=bl.find(b=>b.start<h&&b.end>h);
+      if(bAnt){
+        if(bHf){addOv(hfL,bHf);if(bHf.end-bHf.start===90){const fs=hfM+90;if(fs<H1&&!bl.find(b=>b.start===fs))addOv(m2t(fs),null);}}
+        else if(bAnt.end===hfM){addOv(hL,null);addOv(hfL,null);}
+      }else if(bH){
+        addOv(hL,bH);const dur=bH.end-bH.start;
+        if(dur===30){if(bHf)addOv(hfL,bHf);else addOv(hfL,null);}
+        else if(dur===90){const fs=h+90;if(fs<H1&&!bl.find(b=>b.start===fs))addOv(m2t(fs),null);}
+      }else if(bHf){
+        addOv(hL,null);addOv(hfL,bHf);
+        if(bHf.end-bHf.start===90){const fs=hfM+90;if(fs<H1&&!bl.find(b=>b.start===fs))addOv(m2t(fs),null);}
+      }else{addOv(hL,null);}
+    }
+    sec.appendChild(sd);ct.appendChild(sec);
+  });
+}
+
+// Calendário
+function renderCal(){
+  const ct=document.getElementById('cal');ct.innerHTML='';
+  const ano=calMes.getFullYear(),mes=calMes.getMonth();
+  const mStr=calMes.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const hdr=document.createElement('div');hdr.className='cal-hdr';
+  hdr.innerHTML=`<button class="cal-nbtn" onclick="calNav(-1)">‹</button><h2>${mStr}</h2><button class="cal-nbtn" onclick="calNav(1)">›</button>`;
+  ct.appendChild(hdr);
+  const grid=document.createElement('div');grid.className='cal-grid';
+  ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach(d=>{const wd=document.createElement('div');wd.className='cal-wd';wd.textContent=d;grid.appendChild(wd);});
+  const prim=new Date(ano,mes,1),ult=new Date(ano,mes+1,0);
+  const hj=new Date();hj.setHours(0,0,0,0);
+  function mkCell(date,outro){
+    const ds=dataStrDe(date),isHj=date.getTime()===hj.getTime();
+    const isSel=calDiaSel&&dataStrDe(calDiaSel)===ds;
+    let temRv=false;salas.forEach(s=>{if(getBlocos(s.id,ds).length>0)temRv=true;});
+    const c=document.createElement('div');
+    c.className='cal-day'+(outro?' om':'')+(isHj?' today':'')+(isSel&&!isHj?' sel':'')+(temRv?' hb':'');
+    c.textContent=date.getDate();c.onclick=()=>{calDiaSel=new Date(date);renderCal();};return c;
+  }
+  for(let i=0;i<prim.getDay();i++)grid.appendChild(mkCell(new Date(ano,mes,-prim.getDay()+1+i),true));
+  for(let d=1;d<=ult.getDate();d++)grid.appendChild(mkCell(new Date(ano,mes,d),false));
+  const ud=ult.getDay();if(ud<6)for(let i=1;i<=6-ud;i++)grid.appendChild(mkCell(new Date(ano,mes+1,i),true));
+  ct.appendChild(grid);
+  if(calDiaSel){
+    const ds=dataStrDe(calDiaSel);
+    const lbl=calDiaSel.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+    const det=document.createElement('div');det.className='cal-det';
+    const h3=document.createElement('h3');h3.textContent=lbl;det.appendChild(h3);
+    let cnt=0;
+    salas.forEach(sala=>{getBlocos(sala.id,ds).forEach(b=>{cnt++;const item=document.createElement('div');item.className='cal-item';item.innerHTML=`<div class="cal-idot" style="background:${b.fixa?sala.cor.h:'#7a7874'}"></div><div><div class="cal-itime">${m2t(b.start)} · ${dl(b.end-b.start)}${b.fixa?' · Aula fixa':' · Avulsa'}</div><div class="cal-iroom">${sala.nome}</div></div><div class="cal-iname">${b.nome}</div>`;det.appendChild(item);});});
+    if(!cnt){const em=document.createElement('p');em.className='cal-empty';em.textContent='Nenhuma reserva neste dia.';det.appendChild(em);}
+    ct.appendChild(det);
+  }
+}
+function calNav(d){calMes=new Date(calMes.getFullYear(),calMes.getMonth()+d,1);renderCal();}
+
+// Modais
+function pickDur(btn){if(btn.disabled)return;document.querySelectorAll('.dbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.getElementById('derr').classList.remove('show');}
+function abrirReserva(salaId,data,hora){
+  const livre=livreDesde(salaId,data,t2m(hora));
+  ps={salaId,data,hora};
+  const sala=getSala(salaId);
+  document.getElementById('btit').textContent='Reservar — '+sala.nome;
+  document.getElementById('bsub').textContent=fmtDS(data)+' · '+hora;
+  document.getElementById('pname').value='';
+  document.getElementById('derr').classList.remove('show');
+  document.querySelectorAll('.dbtn').forEach(b=>{const d=parseInt(b.dataset.d),ok=livre>=d;b.disabled=!ok;b.style.opacity=ok?'1':'0.3';b.classList.remove('on');});
+  const pref=livre>=60?'60':'30';
+  const def=document.querySelector(`.dbtn[data-d="${pref}"]:not([disabled])`);if(def)def.classList.add('on');
+  document.getElementById('m-book').classList.add('open');
+  setTimeout(()=>document.getElementById('pname').focus(),150);
+}
+function fecharBook(){document.getElementById('m-book').classList.remove('open');ps=null;}
+function fazerBook(){
+  const nome=document.getElementById('pname').value.trim();
+  if(!nome){document.getElementById('pname').focus();return;}
+  const btn=document.querySelector('.dbtn.on:not([disabled])');if(!btn)return;
+  const dur=parseInt(btn.dataset.d);
+  const{salaId,data,hora}=ps;
+  if(temConflito(salaId,data,t2m(hora),t2m(hora)+dur)){document.getElementById('derr').textContent='Conflito com outra aula.';document.getElementById('derr').classList.add('show');return;}
+  const tag=dur===90?' |1h30|':dur===30?' |30m|':'';
+  fbEscrever(salaId,data,hora,nome+tag);
+  fecharBook();toast('✓ '+getSala(salaId).nome+' reservada para '+nome+'!');
+}
+function abrirCancelar(salaId,hora,nome){
+  cs={salaId,data:dataStr(diasOff),hora};
+  document.getElementById('ctit').textContent='Cancelar reserva';
+  document.getElementById('csub').textContent=nome+' · '+hora;
+  document.getElementById('apwd').value='';
+  document.getElementById('perr').classList.remove('show');
+  document.getElementById('m-cancel').classList.add('open');
+  setTimeout(()=>document.getElementById('apwd').focus(),150);
+}
+function fecharCancel(){document.getElementById('m-cancel').classList.remove('open');cs=null;}
+function fazerCancel(){
+  if(document.getElementById('apwd').value!==SENHA){document.getElementById('perr').classList.add('show');document.getElementById('apwd').value='';return;}
+  fbDeletar(cs.salaId,cs.data,cs.hora);fecharCancel();toast('Reserva cancelada.');
+}
+
+// Configurações
+function abrirConfig(){renderConfig();document.getElementById('panel-ov').classList.add('open');document.getElementById('panel').classList.add('open');}
+function fecharConfig(){document.getElementById('panel-ov').classList.remove('open');document.getElementById('panel').classList.remove('open');}
+function renderConfig(){
+  const ct=document.getElementById('panel-content');ct.innerHTML='';
+  const intro=document.createElement('p');intro.style.cssText='font-size:13px;color:var(--tx2);margin-bottom:1.25rem';intro.textContent='Renomeie, troque cores ou adicione salas.';ct.appendChild(intro);
+  salas.forEach(sala=>{
+    const card=document.createElement('div');card.className='sala-card';
+    const hdr=document.createElement('div');hdr.className='sala-card-hdr';
+    hdr.innerHTML=`<div class="d" style="background:${sala.cor.h}"></div><span style="font-size:15px;font-weight:600">${sala.nome}</span>`;card.appendChild(hdr);
+    const l1=document.createElement('label');l1.className='flabel';l1.textContent='Nome';
+    const inp=document.createElement('input');inp.className='finput';inp.type='text';inp.value=sala.nome;inp.maxLength=30;inp.id='sn-'+sala.id;
+    card.appendChild(l1);card.appendChild(inp);
+    const l2=document.createElement('label');l2.className='flabel';l2.textContent='Cor';
+    const crow=document.createElement('div');crow.className='cor-row';
+    CORES.forEach(c=>{const cp=document.createElement('div');cp.className='cpick'+(c.h===sala.cor.h?' on':'');cp.style.background=c.h;cp.title=c.n;cp.setAttribute('data-sid',sala.id);cp.setAttribute('data-h',c.h);cp.onclick=function(){document.querySelectorAll('[data-sid="'+sala.id+'"]').forEach(x=>x.classList.remove('on'));this.classList.add('on');};crow.appendChild(cp);});
+    card.appendChild(l2);card.appendChild(crow);
+    const acts=document.createElement('div');acts.className='card-acts';
+    const sv=document.createElement('button');sv.className='btn pri';sv.textContent='Salvar';sv.onclick=()=>salvarSala(sala.id);acts.appendChild(sv);
+    if(salas.length>1){const dl=document.createElement('button');dl.className='btn dan';dl.textContent='Remover';dl.onclick=()=>removerSala(sala.id);acts.appendChild(dl);}
+    card.appendChild(acts);ct.appendChild(card);
+  });
+  const addBtn=document.createElement('button');addBtn.className='add-sala-btn';addBtn.textContent='+ Adicionar sala';addBtn.onclick=adicionarSala;ct.appendChild(addBtn);
+}
+function salvarSala(id){
+  const sala=getSala(id);const nome=document.getElementById('sn-'+id).value.trim();if(!nome){toast('Digite um nome.');return;}
+  const sel=document.querySelector('.cpick.on[data-sid="'+id+'"]');
+  sala.nome=nome;sala.cor=(sel?CORES.find(c=>c.h===sel.getAttribute('data-h')):null)||sala.cor;
+  salvarSalas();renderConfig();atualizar();toast('✓ Sala "'+nome+'" atualizada!');
+}
+function removerSala(id){if(salas.length<=1){toast('Precisa ter ao menos uma sala.');return;}salas=salas.filter(s=>s.id!==id);if(salaAtual===id)salaAtual=salas[0].id;salvarSalas();renderConfig();atualizar();toast('Sala removida.');}
+function adicionarSala(){const id='s'+Date.now();const usadas=salas.map(s=>s.cor.h);const cor=CORES.find(c=>!usadas.includes(c.h))||CORES[0];salas.push({id,nome:'Nova Sala',cor});salvarSalas();renderConfig();toast('Nova sala adicionada!');}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+document.getElementById('m-book').addEventListener('click',e=>{if(e.target===e.currentTarget)fecharBook();});
+document.getElementById('m-cancel').addEventListener('click',e=>{if(e.target===e.currentTarget)fecharCancel();});
+document.getElementById('pname').addEventListener('keydown',e=>{if(e.key==='Enter')fazerBook();});
+document.getElementById('apwd').addEventListener('keydown',e=>{if(e.key==='Enter')fazerCancel();});
+</script>
+</body>
+</html>
